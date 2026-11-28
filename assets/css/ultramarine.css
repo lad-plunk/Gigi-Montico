@@ -1,0 +1,248 @@
+.threshold {
+  --paper: #f3efe8;
+  --ink: #182139;
+  --muted: #4e5261;
+  --line: #bdbeca;
+  --stage: #201f2a;
+  --blue: #263d78;
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+
+.threshold *,
+.threshold *::before,
+.threshold *::after {
+  box-sizing: inherit;
+}
+
+.threshold [hidden] {
+  display: none !important;
+}
+
+.threshold-header,
+.threshold-main {
+  width: min(100%, 91rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 3.5rem);
+}
+
+.threshold-header nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.threshold-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--blue);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+}
+
+.threshold-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .7rem 1.25rem;
+  margin-block: clamp(.9rem, 2.7vh, 1.6rem) .875rem;
+}
+
+.threshold-heading h1 {
+  margin: 0;
+  font: 400 clamp(2rem, 4.75vw, 4.1rem) / 1.02 Georgia, serif;
+  letter-spacing: -.045em;
+}
+
+.threshold-heading p {
+  margin: .325rem 0 0;
+  color: var(--muted);
+  font-size: .91rem;
+}
+
+.threshold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.threshold-actions button {
+  min-height: 2.75rem;
+  padding: .375rem .875rem;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  background: #fffaf3;
+  color: var(--ink);
+  font: 650 .84rem/1.25 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.threshold-actions button:hover,
+.threshold-actions button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
+
+.threshold :is(a, button, canvas):focus-visible {
+  outline: 2px solid #2860d0;
+  outline-offset: 3px;
+}
+
+.threshold-stage {
+  position: relative;
+  isolation: isolate;
+  height: clamp(21rem, 66vh, 55rem);
+  height: clamp(21rem, 66svh, 55rem);
+  background: var(--stage);
+  border: 1px solid var(--stage);
+  border-radius: .3rem;
+}
+
+.threshold-painting,
+.threshold-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: .25rem;
+}
+
+.threshold-painting {
+  display: grid;
+  place-items: center;
+  padding: clamp(.5rem, 2vw, 1.5rem);
+}
+
+.threshold-painting img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.threshold-stage canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.threshold-stage canvas[data-dragging] {
+  cursor: grabbing;
+}
+
+.threshold-touch {
+  position: absolute;
+  inset: auto auto .75rem .75rem;
+  display: none;
+  grid-template-columns: repeat(3, 2.75rem);
+  gap: .3rem;
+  align-items: center;
+  touch-action: none;
+  pointer-events: none;
+}
+
+.threshold-touch button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid #e9edf9;
+  border-radius: .45rem;
+  background: #17203ee8;
+  color: #fff;
+  font: 600 1.35rem/1 system-ui, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: auto;
+}
+
+.threshold-touch button:first-child {
+  grid-column: 2;
+}
+
+.threshold-touch button:nth-child(2) {
+  grid-column: 1;
+}
+
+.threshold-touch button[data-held] {
+  background: #e7ebfe;
+  color: #17203e;
+}
+
+.threshold-caption,
+.threshold-note {
+  padding-block: .75rem 1.5rem;
+}
+
+.threshold-caption p,
+.threshold-note {
+  margin: 0;
+}
+
+.threshold-caption p + p {
+  margin-top: .35rem;
+}
+
+.threshold-caption p:not(:first-child) {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.threshold-caption kbd {
+  font: 650 .84em/1 system-ui, sans-serif;
+}
+
+.threshold-mobile {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .threshold-touch {
+    display: grid;
+  }
+
+  .threshold-mobile {
+    display: block;
+  }
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .threshold-keyboard {
+    display: none;
+  }
+}
+
+.threshold.uses-touch .threshold-touch {
+  display: grid;
+}
+
+.threshold.uses-touch .threshold-mobile {
+  display: block;
+}
+
+@media (max-width: 40rem) and (orientation: portrait) {
+  .threshold-stage {
+    height: clamp(19rem, 58vh, 41rem);
+    height: clamp(19rem, 58svh, 41rem);
+  }
+}
+
+@media (max-height: 31rem) and (orientation: landscape) {
+  .threshold-stage {
+    height: clamp(12rem, 66vh, 20rem);
+    height: clamp(12rem, 66svh, 20rem);
+  }
+}

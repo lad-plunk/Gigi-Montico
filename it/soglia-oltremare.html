@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>La soglia d’oltremare | Gigi Montico</title>
+  <meta name="description" content="Attraversa un paesaggio tridimensionale ispirato a un dipinto di Gigi Montico.">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#f3efe8">
+  <link rel="canonical" href="https://artemontico.it/it/soglia-oltremare.html">
+  <link rel="alternate" hreflang="it" href="https://artemontico.it/it/soglia-oltremare.html">
+  <link rel="alternate" hreflang="en" href="https://artemontico.it/en/ultramarine-threshold.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La soglia d’oltremare | Gigi Montico">
+  <meta property="og:description" content="Attraversa un paesaggio tridimensionale ispirato a un dipinto di Gigi Montico.">
+  <meta property="og:url" content="https://artemontico.it/it/soglia-oltremare.html">
+  <meta property="og:image" content="https://artemontico.it/assets/images/soglia-oltremare.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/ultramarine.css">
+  <script src="../assets/js/ultramarine-pigment.js" defer></script>
+  <script src="../assets/js/ultramarine-scene.js" defer></script>
+  <script src="../assets/js/ultramarine-walk.js" defer></script>
+</head>
+<body class="threshold">
+  <header class="threshold-header">
+    <nav aria-label="Navigazione">
+      <a href="paesaggi-immersivi.html#soglia-oltremare">← Paesaggi immersivi</a>
+      <a href="../en/ultramarine-threshold.html" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main class="threshold-main">
+    <div class="threshold-heading">
+      <div>
+        <h1>La soglia d’oltremare</h1>
+        <p>Una passeggiata ispirata a un dipinto di Gigi Montico</p>
+      </div>
+      <div class="threshold-actions" id="threshold-actions" hidden>
+        <button type="button" id="threshold-original" aria-controls="threshold-world threshold-painting" aria-pressed="false">Dipinto</button>
+        <button type="button" id="threshold-reset">Torna all’inizio</button>
+      </div>
+    </div>
+    <div class="threshold-stage" id="threshold-stage">
+      <figure id="threshold-painting" class="threshold-painting">
+        <img src="../assets/images/soglia-oltremare.jpg" alt="Superfici blu incise in una cornice scura e una piccola forma rosa e blu oltre un varco chiaro.">
+      </figure>
+      <canvas id="threshold-world" hidden tabindex="0" aria-label="Scena 3D: La soglia d’oltremare" aria-describedby="threshold-instructions"></canvas>
+      <div class="threshold-touch" id="threshold-touch" aria-label="Comandi di movimento" role="group" hidden>
+        <button type="button" data-move="forward" aria-label="Avanti">↑</button>
+        <button type="button" data-move="left" aria-label="Passo a sinistra">←</button>
+        <button type="button" data-move="back" aria-label="Indietro">↓</button>
+        <button type="button" data-move="right" aria-label="Passo a destra">→</button>
+      </div>
+    </div>
+    <div class="threshold-caption" id="threshold-instructions" hidden>
+      <p>Fai tre passi verso destra. Le forme blu si separano e si apre un varco chiaro. Attraversalo, avvicinati alle incisioni e voltati.</p>
+      <p class="threshold-keyboard"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> per camminare. Trascina o usa <kbd>←</kbd> <kbd>→</kbd> per voltarti. <kbd>↑</kbd> <kbd>↓</kbd> per alzare e abbassare lo sguardo.</p>
+      <p class="threshold-mobile">Tieni premute le frecce per camminare. Trascina la scena con un altro dito per guardarti intorno.</p>
+    </div>
+    <p class="threshold-note" id="threshold-unavailable" role="status" hidden>La passeggiata 3D non è disponibile in questo browser. Qui puoi vedere il dipinto originale.</p>
+    <noscript><p class="threshold-note">Per esplorare la scena 3D, attiva JavaScript. Qui puoi vedere il dipinto originale.</p></noscript>
+  </main>
+</body>
+</html>

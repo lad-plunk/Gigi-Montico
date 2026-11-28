@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Ultramarine Threshold | Gigi Montico</title>
+  <meta name="description" content="Walk through a three-dimensional landscape inspired by a painting by Gigi Montico.">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#f3efe8">
+  <link rel="canonical" href="https://artemontico.it/en/ultramarine-threshold.html">
+  <link rel="alternate" hreflang="it" href="https://artemontico.it/it/soglia-oltremare.html">
+  <link rel="alternate" hreflang="en" href="https://artemontico.it/en/ultramarine-threshold.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Ultramarine Threshold | Gigi Montico">
+  <meta property="og:description" content="Walk through a three-dimensional landscape inspired by a painting by Gigi Montico.">
+  <meta property="og:url" content="https://artemontico.it/en/ultramarine-threshold.html">
+  <meta property="og:image" content="https://artemontico.it/assets/images/soglia-oltremare.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/ultramarine.css">
+  <script src="../assets/js/ultramarine-pigment.js" defer></script>
+  <script src="../assets/js/ultramarine-scene.js" defer></script>
+  <script src="../assets/js/ultramarine-walk.js" defer></script>
+</head>
+<body class="threshold">
+  <header class="threshold-header">
+    <nav aria-label="Navigation">
+      <a href="immersive-landscapes.html#soglia-oltremare">← Immersive landscapes</a>
+      <a href="../it/soglia-oltremare.html" lang="it" hreflang="it">Italiano</a>
+    </nav>
+  </header>
+  <main class="threshold-main">
+    <div class="threshold-heading">
+      <div>
+        <h1>The Ultramarine Threshold</h1>
+        <p>A walk inspired by a painting by Gigi Montico</p>
+      </div>
+      <div class="threshold-actions" id="threshold-actions" hidden>
+        <button type="button" id="threshold-original" aria-controls="threshold-world threshold-painting" aria-pressed="false">Painting</button>
+        <button type="button" id="threshold-reset">Reset view</button>
+      </div>
+    </div>
+    <div class="threshold-stage" id="threshold-stage">
+      <figure id="threshold-painting" class="threshold-painting">
+        <img src="../assets/images/soglia-oltremare.jpg" alt="Incised blue surfaces in a dark frame and a small pink and blue form beyond a pale gap.">
+      </figure>
+      <canvas id="threshold-world" hidden tabindex="0" aria-label="3D scene: The Ultramarine Threshold" aria-describedby="threshold-instructions"></canvas>
+      <div class="threshold-touch" id="threshold-touch" aria-label="Movement controls" role="group" hidden>
+        <button type="button" data-move="forward" aria-label="Forward">↑</button>
+        <button type="button" data-move="left" aria-label="Step left">←</button>
+        <button type="button" data-move="back" aria-label="Back">↓</button>
+        <button type="button" data-move="right" aria-label="Step right">→</button>
+      </div>
+    </div>
+    <div class="threshold-caption" id="threshold-instructions" hidden>
+      <p>Take three steps to the right. The blue forms separate and a pale passage opens. Walk through it, get close to the incisions, and turn around.</p>
+      <p class="threshold-keyboard"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to walk. Drag or use <kbd>←</kbd> <kbd>→</kbd> to turn. <kbd>↑</kbd> <kbd>↓</kbd> to look up and down.</p>
+      <p class="threshold-mobile">Hold the arrows to walk. Drag the scene with another finger to look around.</p>
+    </div>
+    <p class="threshold-note" id="threshold-unavailable" role="status" hidden>The 3D walk is unavailable in this browser. You can view the original painting here.</p>
+    <noscript><p class="threshold-note">Enable JavaScript to explore the 3D scene. You can view the original painting here.</p></noscript>
+  </main>
+</body>
+</html>
