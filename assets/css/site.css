@@ -1060,7 +1060,7 @@ blockquote {
 }
 .inside-feature h2, .inside-feature p { margin: 0; }
 .inside-feature .inside-action { margin-left: auto; }
-.inside-intro, .inside-guide {
+.inside-intro {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 1rem 3rem;
@@ -1159,17 +1159,49 @@ blockquote {
 .inside-feature:hover .inside-action, .inside-works a:hover .inside-action { text-decoration: underline; }
 .inside-feature:focus-visible, .inside-works a:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 .inside-guide {
-  grid-template-columns: 1fr 2fr;
-  align-items: start;
+  display: grid;
+  gap: 1.1rem;
   border-top: 1px solid var(--line);
   margin-top: 3rem;
   padding: 2rem 0;
 }
-.inside-guide h2, .inside-guide p { margin: 0; }
-.inside-guide p + p { margin-top: 0.75rem; }
+.inside-guide h2, .inside-guide h3, .inside-guide p { margin: 0; }
+.inside-guide h3 {
+  color: var(--accent);
+  font-size: 1.15rem;
+  margin-bottom: 0.45rem;
+}
+.inside-guide p + h3 { margin-top: 1rem; }
+.inside-guide-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3.5vw, 2.5rem);
+}
+.inside-guide-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  list-style: none;
+}
+.inside-guide-keys li { display: flex; align-items: baseline; gap: 0.4rem; }
+.inside-guide kbd {
+  display: inline-block;
+  flex: none;
+  min-width: 1.55rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--card);
+  font: 600 0.85em/1.35 ui-monospace, monospace;
+  text-align: center;
+}
+.inside-guide-notes { border-top: 1px solid var(--line); padding-top: 0.85rem; }
+.inside-guide p + p { margin-top: 0.5rem; }
 .inside-guide a { color: var(--accent); }
 @media (max-width: 860px) {
-  .inside-intro, .inside-guide { grid-template-columns: 1fr; }
+  .inside-intro, .inside-guide-controls { grid-template-columns: 1fr; }
   .inside-feature { flex-wrap: wrap; gap: 0.8rem 1.3rem; }
   .inside-feature .inside-action { margin-left: 0; }
 }

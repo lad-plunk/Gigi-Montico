@@ -214,46 +214,34 @@
     function multiply(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)out[c*4+r]+=a[k*4+r]*b[c*4+k];return out;}
     function view(pos,yaw,pitch){const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),fx=sy*cp,fy=sp,fz=-cy*cp,sx=cy,sz=sy,ux=-sy*sp,uy=cp,uz=cy*sp;return new Float32Array([sx,ux,-fx,0,0,uy,-fy,0,sz,uz,-fz,0,-(sx*pos[0]+sz*pos[2]),-(ux*pos[0]+uy*pos[1]+uz*pos[2]),fx*pos[0]+fy*pos[1]+fz*pos[2],1]);}
 
-    const welcome=$('welcome'),help=$('help'),original=$('original'),ambience=window.MonticoAmbient?.create($('soundBtn'),italian),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    const keys=new Set(),touch=new Set();let pos=[0,1.8,0],lift=0,yaw=0,pitch=.05,last=0,active=false,lookPointer=null,lastX=0,lastY=0;
-    const modalOpen=()=>!welcome.hidden||!help.hidden||!original.hidden;
-    function clearControls(){keys.clear();touch.clear();document.querySelectorAll('.touch-controls button').forEach(button=>button.classList.remove('pressed'));}
-    function reset(){const z=scene.area==='arena'?135:stepZ;pos=[0,ground(0,z)+1.8,z];lift=0;yaw=0;pitch=.05;clearControls();}
-    function openDialog(dialog){clearControls();dialog.hidden=false;dialog.querySelector('button').focus({preventScroll:true});}
-    function closeDialog(dialog){dialog.hidden=true;(dialog===help?$('helpBtn'):$('originalBtn')).focus({preventScroll:true});}
-    reset();$('enter').disabled=false;$('enter').textContent=italian?'Entra nel paesaggio':'Enter the landscape';$('enter').focus({preventScroll:true});
-    $('enter').addEventListener('click',()=>{welcome.hidden=true;active=true;ambience?.start(scene.music);canvas.focus({preventScroll:true});setTimeout(()=>$('hint').classList.add('fade'),9000);});
-    $('helpBtn').addEventListener('click',()=>openDialog(help));$('originalBtn').addEventListener('click',()=>openDialog(original));
-    $('resetBtn').addEventListener('click',()=>{reset();help.hidden=true;canvas.focus({preventScroll:true});});
-    document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>closeDialog($(button.dataset.close))));
-    [help,original].forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog(dialog);}));
-    window.addEventListener('keydown',event=>{
-      const k=event.key.toLowerCase();if(k==='escape'){if(!help.hidden)closeDialog(help);if(!original.hidden)closeDialog(original);clearControls();return;}
-      if(modalOpen()){
-        if(k==='tab'){const dialog=!welcome.hidden?welcome:(!help.hidden?help:original),buttons=Array.from(dialog.querySelectorAll('button:not([disabled]),a[href]'));if(buttons.length){const first=buttons[0],lastButton=buttons[buttons.length-1];if(!dialog.contains(document.activeElement)){event.preventDefault();first.focus();}else if(event.shiftKey&&document.activeElement===first){event.preventDefault();lastButton.focus();}else if(!event.shiftKey&&document.activeElement===lastButton){event.preventDefault();first.focus();}}}
-        return;
-      }
-      if(['w','a','s','d','q','e','i','j','k','l','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);event.preventDefault();}if(k==='r')reset();
-    });
-    window.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));window.addEventListener('blur',clearControls);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearControls();});
-    canvas.addEventListener('pointerdown',event=>{if(modalOpen()||lookPointer!==null)return;lookPointer=event.pointerId;lastX=event.clientX;lastY=event.clientY;canvas.setPointerCapture(event.pointerId);event.preventDefault();});
-    canvas.addEventListener('pointermove',event=>{if(event.pointerId!==lookPointer)return;yaw+=(event.clientX-lastX)*.0045;pitch=Math.max(-1.35,Math.min(1.35,pitch-(event.clientY-lastY)*.0045));lastX=event.clientX;lastY=event.clientY;});
-    function endLook(event){if(event.pointerId===lookPointer)lookPointer=null;}canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);canvas.addEventListener('lostpointercapture',endLook);
-    document.querySelectorAll('[data-move]').forEach(button=>{
-      const action=button.dataset.move;button.addEventListener('pointerdown',event=>{if(modalOpen())return;event.preventDefault();touch.add(action);button.classList.add('pressed');button.setPointerCapture(event.pointerId);});
-      const end=()=>{touch.delete(action);button.classList.remove('pressed');};button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);
-      button.addEventListener('click',event=>{if(event.detail===0){touch.add(action);button.classList.add('pressed');setTimeout(end,220);}});button.addEventListener('contextmenu',event=>event.preventDefault());
+    const ambience = window.MonticoAmbient?.create($('soundBtn'), italian);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let pos, groundLevel, lift, yaw, pitch;
+    function reset() {
+      const z = scene.area === 'arena' ? 135 : stepZ;
+      groundLevel = ground(0, z);
+      pos = [0, groundLevel + 1.8, z];
+      lift = yaw = 0;
+      pitch = .05;
+    }
+    reset();
+    const controls = window.MonticoControls.create({
+      canvas, reset, enterLabel: italian ? 'Entra nel paesaggio' : 'Enter the landscape',
+      onEnter: () => ambience?.start(scene.music)
     });
     function draw(time){
-      const dt=last?Math.min((time-last)/1000,.05):0;last=time;
-      if(active&&!modalOpen()){
-        const f=((keys.has('w')||keys.has('arrowup')||touch.has('forward'))?1:0)-((keys.has('s')||keys.has('arrowdown')||touch.has('back'))?1:0);
-        const r=((keys.has('d')||keys.has('arrowright')||touch.has('right'))?1:0)-((keys.has('a')||keys.has('arrowleft')||touch.has('left'))?1:0);
-        const v=((keys.has('e')||touch.has('up'))?1:0)-((keys.has('q')||touch.has('down'))?1:0),speed=(keys.has('shift')?12:5)*dt/Math.max(1,Math.hypot(f,r,v));
-        pos[0]=Math.max(-limitX,Math.min(limitX,pos[0]+(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed));pos[2]=Math.max(-limitZ,Math.min(limitZ,pos[2]+(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed));lift=Math.max(0,Math.min(30,lift+v*speed));
-        yaw+=((keys.has('l')?1:0)-(keys.has('j')?1:0))*dt*1.1;pitch=Math.max(-1.35,Math.min(1.35,pitch+((keys.has('i')?1:0)-(keys.has('k')?1:0))*dt));
+      const move = controls.step(time, pitch);
+      if (move) {
+        yaw += move.turn;
+        pitch = move.pitch;
+        const sin = Math.sin(yaw), cos = Math.cos(yaw);
+        pos[0] = Math.max(-limitX, Math.min(limitX, pos[0] + sin * move.forward + cos * move.right));
+        pos[2] = Math.max(-limitZ, Math.min(limitZ, pos[2] - cos * move.forward + sin * move.right));
+        lift = Math.max(0, Math.min(30, lift + move.rise));
+        // Smooth changes in the terrain only. Pilot-controlled height is immediate.
+        groundLevel += Math.min(1, move.dt * 8) * (ground(pos[0], pos[2]) - groundLevel);
+        pos[1] = groundLevel + 1.8 + lift;
       }
-      const targetHeight=ground(pos[0],pos[2])+1.8+lift;pos[1]+=Math.max(0,Math.min(1,dt*8))*(targetHeight-pos[1]);
       const ratio=Math.min(devicePixelRatio||1,canvas.clientWidth<700?1.3:1.6),w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
       gl.viewport(0,0,w,h);gl.clearColor(...scene.fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       const vp=multiply(perspective(Math.PI/3,w/h,.08,850),view(pos,yaw,pitch)),animationTime=reduced.matches?0:time*.001;

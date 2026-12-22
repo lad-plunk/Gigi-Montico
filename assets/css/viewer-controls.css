@@ -1,0 +1,96 @@
+/* Compact guide and thumb controls shared by the three 3D viewers. */
+.viewer { overscroll-behavior: none; }
+.viewer-header a, .viewer-header button { min-width: 44px; min-height: 44px; }
+.viewer-header a:first-child { white-space: nowrap; }
+.modal-content h2 { padding-right: 4.5rem; }
+.modal-card { overscroll-behavior: contain; }
+.modal-content .more-controls { font-size: .82rem; margin-bottom: 0; color: #ebccb6; }
+#welcomeControls, #helpControls {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ffffff38;
+}
+#helpControls { margin-bottom: 1rem; border-bottom: 1px solid #ffffff38; }
+#helpControls h3 {
+  color: #edc7af;
+  font: 600 .87rem/1.35 Arial, sans-serif;
+  margin: 0 0 .45rem;
+}
+#helpControls p, .modal-content .quick-touch {
+  font: .88rem/1.45 Arial, sans-serif;
+  margin: .55rem 0 1rem;
+}
+.movement-keys { display: grid; gap: .34rem; margin: 0; }
+.movement-keys > div { display: flex; align-items: center; gap: .9rem; }
+.movement-keys dt { display: flex; gap: .35rem; }
+.movement-keys dd { margin: 0; font: .86rem/1.3 Arial, sans-serif; color: #f9f4ed; }
+.movement-keys kbd {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.65rem;
+  border: 1px solid #f8efe063;
+  border-bottom-width: 2px;
+  border-radius: .35rem;
+  color: #fff5eb;
+  background: #ffffff0c;
+  font: 600 .86rem/1 Arial, sans-serif;
+}
+.quick-touch, .hint-touch { display: none; }
+
+/* Leave the middle of the canvas free for a second finger to look around. */
+.touch-controls {
+  --key-size: clamp(48px, 13vw, 56px);
+  --pad-gap: 4px;
+  align-items: center;
+}
+.touch-controls > div {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-controls .pad {
+  grid-template-columns: repeat(3, var(--key-size));
+  grid-template-rows: repeat(3, var(--key-size));
+  gap: var(--pad-gap);
+}
+.pad .forward { grid-row: 1; }
+.pad .back { grid-row: 3; }
+.altitude { gap: .55rem; }
+.touch-controls button {
+  width: var(--key-size);
+  height: var(--key-size);
+  border-radius: 30%;
+  border-color: #ffffff78;
+  background: #0e222bd9;
+  box-shadow: 0 .12rem .45rem #0003;
+}
+.touch-controls .altitude button { font-size: 1.75rem; }
+.touch-controls button.pressed { color: #172a30; background: #edc7af; }
+@media (any-pointer: coarse), (max-width: 700px) {
+  .touch-controls { display: flex; }
+  .quick-keys, .hint-keys { display: none; }
+  .quick-touch, .hint-touch { display: block; }
+  #helpControls { display: flex; flex-direction: column; }
+  .touch-help { order: -1; }
+  .viewer-hint {
+    width: max-content;
+    max-width: 84vw;
+    white-space: normal;
+    bottom: calc(max(.8rem, env(safe-area-inset-bottom)) + clamp(164px, 39vw + 16px, 184px));
+  }
+}
+@media (max-height: 500px) {
+  .touch-controls { --key-size: 46px; }
+  .viewer-hint { bottom: max(.8rem, env(safe-area-inset-bottom)); max-width: calc(100vw - 22rem); white-space: normal; }
+  .modal-content { padding: 1.25rem; }
+}
+@media (max-height: 500px) and (max-width: 600px) {
+  .viewer-hint { display: none; }
+}
+@media (max-width: 360px) {
+  .viewer-header { gap: .2rem; padding-inline: .5rem; }
+  .viewer-header a, .viewer-header button { padding-inline: .35rem; }
+}

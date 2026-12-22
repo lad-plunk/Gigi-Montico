@@ -305,75 +305,27 @@
       const fx=sy*cp,fy=sp,fz=-cy*cp,sx=cy,sz=sy,ux=-sy*sp,uy=cp,uz=cy*sp;
       return new Float32Array([sx,ux,-fx,0,0,uy,-fy,0,sz,uz,-fz,0,-(sx*pos[0]+sz*pos[2]),-(ux*pos[0]+uy*pos[1]+uz*pos[2]),fx*pos[0]+fy*pos[1]+fz*pos[2],1]);
     }
-    let pos=[0,1.75,15],yaw=0,pitch=.04,last=0,live=false,lookPointer=null,lastX=0,lastY=0;
-    const keys=new Set(), touch=new Set();
-    const welcome=byId('welcome'),help=byId('help'),original=byId('original');
-    const ambience=window.MonticoAmbient?.create(byId('soundBtn'),italian);
-    const modalOpen=()=>!welcome.hidden||!help.hidden||!original.hidden;
-    function clearControls(){keys.clear();touch.clear();document.querySelectorAll('.touch-controls button').forEach(b=>b.classList.remove('pressed'));}
-    function reset(){pos=[0,1.75,15];yaw=0;pitch=.04;clearControls();}
-    function openDialog(dialog){clearControls();dialog.hidden=false;dialog.querySelector('button').focus({preventScroll:true});}
-    function closeDialog(dialog){dialog.hidden=true;(dialog===help?byId('helpBtn'):byId('originalBtn')).focus({preventScroll:true});}
-    const enter=byId('enter'); enter.disabled=false; enter.textContent=italian?'Entra nello spazio':'Enter the space';
-    enter.focus({preventScroll:true});
-    enter.addEventListener('click',()=>{welcome.hidden=true;live=true;ambience?.start(key);canvas.focus({preventScroll:true});setTimeout(()=>byId('hint').classList.add('fade'),9000);});
-    byId('helpBtn').addEventListener('click',()=>openDialog(help));
-    byId('originalBtn').addEventListener('click',()=>openDialog(original));
-    byId('resetBtn').addEventListener('click',()=>{reset();help.hidden=true;canvas.focus({preventScroll:true});});
-    document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>closeDialog(byId(button.dataset.close))));
-    [help,original].forEach(el=>el.addEventListener('click',event=>{if(event.target===el)closeDialog(el);}));
-    window.addEventListener('keydown',event=>{
-      const k=event.key.toLowerCase();
-      if(k==='escape'){if(!help.hidden)closeDialog(help);if(!original.hidden)closeDialog(original);clearControls();return;}
-      if(modalOpen()){
-        if(k==='tab'){
-          const active=!welcome.hidden?welcome:(!help.hidden?help:original);
-          const buttons=Array.from(active.querySelectorAll('button:not([disabled]),a[href]'));
-          if(buttons.length){
-            const first=buttons[0],lastButton=buttons[buttons.length-1];
-            if(!active.contains(document.activeElement)){event.preventDefault();first.focus();}
-            else if(event.shiftKey&&document.activeElement===first){event.preventDefault();lastButton.focus();}
-            else if(!event.shiftKey&&document.activeElement===lastButton){event.preventDefault();first.focus();}
-          }
-        }
-        return;
-      }
-      if(['w','a','s','d','q','e','i','j','k','l','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);event.preventDefault();}
-      if(k==='r')reset();
-    });
-    window.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));
-    window.addEventListener('blur',clearControls);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)clearControls();});
-    canvas.addEventListener('pointerdown',event=>{
-      if(modalOpen()||lookPointer!==null)return;
-      lookPointer=event.pointerId;lastX=event.clientX;lastY=event.clientY;canvas.setPointerCapture(event.pointerId);event.preventDefault();
-    });
-    canvas.addEventListener('pointermove',event=>{
-      if(event.pointerId!==lookPointer)return;
-      yaw+=(event.clientX-lastX)*.0045;pitch=Math.max(-1.35,Math.min(1.35,pitch-(event.clientY-lastY)*.0045));lastX=event.clientX;lastY=event.clientY;
-    });
-    function endLook(event){if(event.pointerId===lookPointer)lookPointer=null;}
-    canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);canvas.addEventListener('lostpointercapture',endLook);
-    document.querySelectorAll('[data-move]').forEach(button=>{
-      const action=button.dataset.move;
-      button.addEventListener('pointerdown',event=>{if(modalOpen())return;event.preventDefault();touch.add(action);button.classList.add('pressed');button.setPointerCapture(event.pointerId);});
-      const end=()=>{touch.delete(action);button.classList.remove('pressed');};
-      button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);
-      button.addEventListener('click',event=>{if(event.detail===0){touch.add(action);button.classList.add('pressed');setTimeout(end,220);}});
-      button.addEventListener('contextmenu',event=>event.preventDefault());
+    const ambience = window.MonticoAmbient?.create(byId('soundBtn'), italian);
+    let pos, yaw, pitch;
+    function reset() {
+      pos = [0, 1.75, 15];
+      yaw = 0;
+      pitch = .04;
+    }
+    reset();
+    const controls = window.MonticoControls.create({
+      canvas, reset, enterLabel: italian ? 'Entra nello spazio' : 'Enter the space',
+      onEnter: () => ambience?.start(key)
     });
     function draw(time){
-      const dt=last?Math.min((time-last)/1000,.05):0;last=time;
-      if(live&&!modalOpen()){
-        const f=((keys.has('w')||keys.has('arrowup')||touch.has('forward'))?1:0)-((keys.has('s')||keys.has('arrowdown')||touch.has('back'))?1:0);
-        const r=((keys.has('d')||keys.has('arrowright')||touch.has('right'))?1:0)-((keys.has('a')||keys.has('arrowleft')||touch.has('left'))?1:0);
-        const v=((keys.has('e')||touch.has('up'))?1:0)-((keys.has('q')||touch.has('down'))?1:0);
-        const speed=(keys.has('shift')?9:4.5)*dt/Math.max(1,Math.hypot(f,r,v));
-        pos[0]=Math.max(-42,Math.min(42,pos[0]+(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed));
-        pos[2]=Math.max(-52,Math.min(38,pos[2]+(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed));
-        pos[1]=Math.max(.8,Math.min(20,pos[1]+v*speed));
-        yaw+=((keys.has('l')?1:0)-(keys.has('j')?1:0))*dt*1.1;
-        pitch=Math.max(-1.35,Math.min(1.35,pitch+((keys.has('i')?1:0)-(keys.has('k')?1:0))*dt));
+      const move = controls.step(time, pitch);
+      if (move) {
+        yaw += move.turn;
+        pitch = move.pitch;
+        const sin = Math.sin(yaw), cos = Math.cos(yaw);
+        pos[0] = Math.max(-42, Math.min(42, pos[0] + sin * move.forward + cos * move.right));
+        pos[2] = Math.max(-52, Math.min(38, pos[2] - cos * move.forward + sin * move.right));
+        pos[1] = Math.max(.8, Math.min(20, pos[1] + move.rise));
       }
       const ratio=Math.min(window.devicePixelRatio||1,1.65),w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}

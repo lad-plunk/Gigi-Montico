@@ -3,7 +3,7 @@
   'use strict';
   const $ = id => document.getElementById(id), italian = document.documentElement.lang === 'it';
   const M = window.MonticoPlanetMath, works = window.MONTICO_PLANET_WORKS;
-  const radius = 300 / Math.PI, speed = 5, PI2 = Math.PI * 2;
+  const radius = 300 / Math.PI, PI2 = Math.PI * 2;
   const canvas = $('world'), gl = canvas.getContext('webgl', {alpha:false, antialias:true, powerPreference:'default'});
   const fail = message => { $('error').hidden = false; if (message) $('errorDetail').textContent = message; };
   if (!gl || !M || !works) { fail(italian ? 'La grafica 3D non è disponibile. Prova un browser aggiornato.' : '3D graphics are unavailable. Try an updated browser.'); return; }
@@ -140,10 +140,9 @@
     function multiply(a,b){const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)out[c*4+r]+=a[k*4+r]*b[c*4+k];return out;}
     function view(position,look,right,cameraUp){return new Float32Array([right[0],cameraUp[0],-look[0],0,right[1],cameraUp[1],-look[1],0,right[2],cameraUp[2],-look[2],0,-dot(right,position),-dot(cameraUp,position),dot(look,position),1]);}
 
-    const welcome=$('welcome'),help=$('help'),original=$('original'),ambience=window.MonticoAmbient?.create($('soundBtn'),italian),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    const keys=new Set(), touch=new Set();let up,forward,pitch,lift,active=false,last=0,lookPointer=null,lastX=0,lastY=0,currentRegion=-1;
-    const modalOpen=()=>!welcome.hidden||!help.hidden||!original.hidden;
-    function clearControls(){keys.clear();touch.clear();document.querySelectorAll('[data-move]').forEach(button=>button.classList.remove('pressed'));lookPointer=null;}
+    const ambience = window.MonticoAmbient?.create($('soundBtn'), italian);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let up, forward, pitch, lift, currentRegion = -1;
     function updateRegion(){
       const index=Math.min(15,Math.floor(coordinates(up)[0]*16));if(index===currentRegion)return;currentRegion=index;
       const label=works[0][index][italian?'it':'en'];$('region').replaceChildren();const small=document.createElement('span');small.textContent=(italian?'Territorio ':'Region ')+String(index+1).padStart(2,'0')+' / 16';
@@ -151,42 +150,26 @@
     }
     function updateOriginal(){for(let i=0;i<2;i++){const work=works[i][currentRegion],name=work[italian?'it':'en'],url='../'+work.image;
       $('originalLink'+i).href=url;$('originalImage'+i).src=url.replace('/full/','/previews/');$('originalImage'+i).alt=name;$('originalCaption'+i).textContent=name;}}
-    function reset(){const u=.016;up=normalAt(u,0);const a=(u-.5)*PI2;forward=[Math.cos(a),0,-Math.sin(a)];pitch=-.08;lift=0;currentRegion=-1;clearControls();updateRegion();}
-    function openDialog(dialog){clearControls();dialog.hidden=false;dialog.querySelector('button').focus({preventScroll:true});}
-    function closeDialog(dialog){dialog.hidden=true;(dialog===help?$('helpBtn'):$('originalBtn')).focus({preventScroll:true});}
-    reset();$('enter').disabled=false;$('enter').textContent=italian?'Entra nel pianeta':'Enter the planet';$('enter').focus({preventScroll:true});
-    $('enter').addEventListener('click',()=>{welcome.hidden=true;active=true;ambience?.start('wood');canvas.focus({preventScroll:true});setTimeout(()=>$('hint').classList.add('fade'),9000);});
-    $('helpBtn').addEventListener('click',()=>openDialog(help));$('originalBtn').addEventListener('click',()=>{updateOriginal();openDialog(original);});
-    $('resetBtn').addEventListener('click',()=>{reset();help.hidden=true;canvas.focus({preventScroll:true});});
-    document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>closeDialog($(button.dataset.close))));
-    [help,original].forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog(dialog);}));
-    window.addEventListener('keydown',event=>{
-      const k=event.key.toLowerCase();if(k==='escape'){if(!help.hidden)closeDialog(help);if(!original.hidden)closeDialog(original);clearControls();return;}
-      if(modalOpen()){
-        if(k==='tab'){const dialog=!welcome.hidden?welcome:(!help.hidden?help:original),items=Array.from(dialog.querySelectorAll('button:not([disabled]),a[href]'));if(items.length){const first=items[0],lastItem=items[items.length-1];if(!dialog.contains(document.activeElement)){event.preventDefault();first.focus();}else if(event.shiftKey&&document.activeElement===first){event.preventDefault();lastItem.focus();}else if(!event.shiftKey&&document.activeElement===lastItem){event.preventDefault();first.focus();}}}
-        return;
-      }
-      if(['w','a','s','d','q','e','i','j','k','l','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k)){keys.add(k);event.preventDefault();}if(k==='r')reset();
-    });
-    window.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));window.addEventListener('blur',clearControls);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearControls();last=0;}});
-    canvas.addEventListener('pointerdown',event=>{if(modalOpen()||lookPointer!==null)return;lookPointer=event.pointerId;lastX=event.clientX;lastY=event.clientY;canvas.setPointerCapture(event.pointerId);event.preventDefault();});
-    canvas.addEventListener('pointermove',event=>{if(event.pointerId!==lookPointer)return;forward=norm(rotate(forward,up,-(event.clientX-lastX)*.0045));pitch=clamp(pitch-(event.clientY-lastY)*.0045,-1.42,1.42);lastX=event.clientX;lastY=event.clientY;});
-    function endLook(event){if(event.pointerId===lookPointer)lookPointer=null;}canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);canvas.addEventListener('lostpointercapture',endLook);
-    document.querySelectorAll('[data-move]').forEach(button=>{
-      const action=button.dataset.move;button.addEventListener('pointerdown',event=>{if(modalOpen())return;event.preventDefault();touch.add(action);button.classList.add('pressed');button.setPointerCapture(event.pointerId);});
-      const end=()=>{touch.delete(action);button.classList.remove('pressed');};button.addEventListener('pointerup',end);button.addEventListener('pointercancel',end);button.addEventListener('lostpointercapture',end);
-      button.addEventListener('click',event=>{if(event.detail===0){touch.add(action);button.classList.add('pressed');setTimeout(end,220);}});button.addEventListener('contextmenu',event=>event.preventDefault());
+    function reset(){const u=.016;up=normalAt(u,0);const a=(u-.5)*PI2;forward=[Math.cos(a),0,-Math.sin(a)];pitch=-.08;lift=0;currentRegion=-1;updateRegion();}
+    reset();
+    const controls = window.MonticoControls.create({
+      canvas, reset, enterLabel: italian ? 'Entra nel pianeta' : 'Enter the planet',
+      onEnter: () => ambience?.start('wood'), onOriginal: updateOriginal
     });
     function draw(time){
-      const dt=last?clamp((time-last)/1000,0,.1):0;last=time;
-      if(active&&!modalOpen()){
-        const f=Number(keys.has('w')||keys.has('arrowup')||touch.has('forward'))-Number(keys.has('s')||keys.has('arrowdown')||touch.has('back'));
-        const r=Number(keys.has('d')||keys.has('arrowright')||touch.has('right'))-Number(keys.has('a')||keys.has('arrowleft')||touch.has('left'));
-        const v=Number(keys.has('e')||touch.has('up'))-Number(keys.has('q')||touch.has('down'));
-        if(f||r){const moved=advance(up,forward,f,r,(keys.has('shift')?10:speed)*dt,radius);up=moved.up;forward=moved.forward;updateRegion();}
-        lift=clamp(lift+v*speed*dt,0,150);
-        const turn=Number(keys.has('l'))-Number(keys.has('j'));if(turn)forward=norm(rotate(forward,up,-turn*dt*1.1));
-        pitch=clamp(pitch+(Number(keys.has('i'))-Number(keys.has('k')))*dt,-1.42,1.42);
+      const move = controls.step(time, pitch);
+      if (move) {
+        if (move.turn) forward = norm(rotate(forward, up, -move.turn));
+        pitch = move.pitch;
+        const distance = Math.hypot(move.forward, move.right);
+        if (distance) {
+          // advance normalizes the tangent, so pass the analog distance separately.
+          const moved = advance(up, forward, move.forward, move.right, distance, radius);
+          up = moved.up;
+          forward = moved.forward;
+          updateRegion();
+        }
+        lift = clamp(lift + move.rise, 0, 150);
       }
       const position=scale(up,radius+ground(up)+1.8+lift), look=norm(add(scale(forward,Math.cos(pitch)),scale(up,Math.sin(pitch))));
       const right=norm(cross(look,up)),cameraUp=norm(cross(right,look));
