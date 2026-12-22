@@ -1012,15 +1012,15 @@ blockquote {
   }
 }
 
-/* Allow room for the extra English navigation item. */
+/* Balance the extended navigation across both languages. */
 @media (min-width: 921px) {
-  html[lang="en"] .site-header { gap: 1rem; padding-inline: 2.5vw; }
-  html[lang="en"] .brand { white-space: nowrap; }
-  html[lang="en"] .site-header nav {
+  .site-header { gap: 1rem; padding-inline: 2.5vw; }
+  .site-header .brand { white-space: nowrap; }
+  .site-header nav {
     justify-content: center;
     gap: 0.3rem clamp(0.65rem, 0.87vw, 1rem);
   }
-  html[lang="en"] .site-header nav > a {
+  .site-header nav > a {
     font-size: clamp(0.8rem, 0.9vw, 0.88rem);
     letter-spacing: 0.04em;
   }
@@ -1029,8 +1029,12 @@ blockquote {
   html[lang="en"] .site-header { justify-content: space-evenly; padding-block: 0.6rem; }
   html[lang="en"] .site-header nav { max-width: 46rem; gap: 0.3rem 1.15rem; }
 }
+@media (min-width: 921px) and (max-width: 1640px) {
+  html[lang="it"] .site-header { justify-content: space-evenly; padding-block: 0.6rem; }
+  html[lang="it"] .site-header nav { max-width: 48rem; gap: 0.3rem 1rem; }
+}
 @media (max-width: 920px) {
-  html[lang="en"] .site-header.nav-open { max-height: 100dvh; overflow-y: auto; }
+  .site-header.nav-open { max-height: 100dvh; overflow-y: auto; }
 }
 
 /* Inside the Paintings */
@@ -1169,8 +1173,12 @@ blockquote {
   .inside-feature { flex-wrap: wrap; gap: 0.8rem 1.3rem; }
   .inside-feature .inside-action { margin-left: 0; }
 }
+@media (min-width: 721px) and (max-width: 920px) {
+  html[lang="it"] .inside-works h2 { font-size: clamp(1.2rem, 2.7vw, 1.5rem); gap: 0.45rem; }
+}
 @media (max-width: 720px) {
   .inside-works { grid-template-columns: 1fr; gap: 2.5rem; max-width: 28rem; margin-inline: auto; }
   .inside-works h2 { font-size: 1.9rem; }
+  html[lang="it"] .inside-works h2 { font-size: min(8.7vw, 1.9rem); }
   .inside-feature { flex-direction: column; align-items: flex-start; }
 }
